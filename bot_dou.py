@@ -81,10 +81,8 @@ def get_main_text(text, db='dou.csv', path=''):
     lines_no = re.findall(no_pattern, text)
     lines = text.split('\n')
     if not lines_no:
-        idx = lines[3]
         lines_no = [' ']
-    else:
-        idx = lines[3] + lines_no[0]
+    idx = lines[3] + lines_no[0]
     if idx not in data.index:
         flag = True
         for i in range(len(lines_no)):
