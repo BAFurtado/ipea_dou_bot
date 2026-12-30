@@ -23,6 +23,7 @@ from selenium.webdriver.common.by import By
 
 options = webdriver.ChromeOptions()
 options.add_argument("--headless")
+options.add_argument("--user-agent=ipea_dou_bot/1.0")
 
 
 def get_texts(site, process=True):
@@ -31,6 +32,12 @@ def get_texts(site, process=True):
     browser = webdriver.Chrome(options=options)
     browser.get(site)
     res = browser.find_elements(By.CLASS_NAME, "title-marker")
+    if not res:
+        # An empty list is valid only when the site itself reports 0 results
+        page = browser.find_element(By.TAG_NAME, 'body').text
+        if not re.search(r'\b0 resultados? para', page):
+            browser.quit()
+            raise RuntimeError('DOU search returned no list of results: page blocked or changed')
     res2 = list()
     for each in res:
         link = each.find_element(By.TAG_NAME, 'a').get_property('href')
