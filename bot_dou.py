@@ -68,7 +68,7 @@ def get_main_text(text, db='dou.csv', path=''):
     """
     flag = False
     try:
-        data = pd.read_csv(os.path.join(path, f'data/{db}'), sep=';')
+        data = pd.read_csv(os.path.join(path, f'data/{db}'), sep=';', dtype=object)
         data = data.set_index('document')
     except FileNotFoundError:
         if not os.path.exists('data'):
@@ -92,9 +92,9 @@ def get_main_text(text, db='dou.csv', path=''):
                 data.loc[lines[3] + lines_no[i], 'context'] = lines[5 + i]
                 print(lines[5 + i])
                 if re.findall(das_pattern, lines[5 + i]):
-                    data.loc[lines[3] + lines_no[i], 'das'] = re.findall(das_pattern, lines[5 + i])
+                    data.loc[lines[3] + lines_no[i], 'das'] = str(re.findall(das_pattern, lines[5 + i]))
                 if re.findall(siape_pattern, lines[5 + i]):
-                    data.loc[lines[3] + lines_no[i], 'siape'] = re.findall(siape_pattern, lines[5 + i])
+                    data.loc[lines[3] + lines_no[i], 'siape'] = str(re.findall(siape_pattern, lines[5 + i]))
             except ValueError:
                 break
     data.to_csv(os.path.join(path, f'data/{db}'), sep=';')

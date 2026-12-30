@@ -4,20 +4,20 @@ run-name: ${{ github.actor }} keeps updated with DOU changes at Ipea
 on: 
   schedule:
     - cron: '30 10 * * 1-5'
+  workflow_dispatch:
 jobs:
   scrape:
-    runs-on: ubuntu-latest
+    # Fixed image: ubuntu-latest changes over time and can drop the Python version below.
+    runs-on: ubuntu-26.04
     steps:
       - name: Initiate repo
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
       - name: Setting up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v7
         with:
-          python-version: '3.9'
+          python-version: '3.13'
       - name: Installing all necessary packages
-        run: pip install chromedriver-autoinstaller selenium pyvirtualdisplay pandas
-      - name: Install xvfb
-        run: sudo apt-get install xvfb
+        run: pip install selenium==4.55.0 pandas==3.0.3
 
       - name: Running python script
         run: python bot_dou.py
@@ -41,7 +41,7 @@ jobs:
 
       - name: Send email
         if: steps.verify_diff.outputs.changed == 'true'
-        uses: dawidd6/action-send-mail@v3
+        uses: dawidd6/action-send-mail@v25
         with: 
             server_address: smtp.gmail.com
             server_port: 465
